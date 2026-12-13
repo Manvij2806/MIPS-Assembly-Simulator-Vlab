@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4076e0">
+  <title>Theory | MIPS Assembly Simulator - Virtual Labs</title>
+  <link rel="stylesheet" href="css/vlabs.css">
+</head>
+<body data-page="theory">
+  <main id="main-content" class="vlab-main">
+
+    <h1 class="vlab-section-heading">1. What is Assembly Language?</h1>
+    <p>A processor executes binary machine code made of 32-bit words (in MIPS32). Assembly language provides human-readable mnemonics (such as <code>add</code>, <code>lw</code>, and <code>beq</code>), symbolic register names (<code>$t0</code>, <code>$s0</code>), and labels (<code>loop:</code>) that a two-pass assembler translates directly into 32-bit machine instructions.</p>
+
+    <h1 class="vlab-section-heading">2. The Fetch-Decode-Execute Cycle</h1>
+    <p>Every instruction follows three core steps driven by the Program Counter (<code>PC</code>):</p>
+    <figure class="theory-diagram">
+      <svg viewBox="0 0 680 120" width="100%" height="120" role="img" aria-label="Fetch Decode Execute Cycle Diagram">
+        <rect x="15" y="25" width="175" height="68" rx="6" fill="#edf3fd" stroke="#4076e0" stroke-width="2"/>
+        <text x="102" y="52" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#1e3a8a">1. FETCH</text>
+        <text x="102" y="72" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" fill="#334155">Read 32-bit word at PC</text>
+
+        <line x1="190" y1="59" x2="240" y2="59" stroke="#4076e0" stroke-width="2.5"/>
+        <polygon points="240,53 252,59 240,65" fill="#4076e0"/>
+
+        <rect x="252" y="25" width="175" height="68" rx="6" fill="#edf3fd" stroke="#4076e0" stroke-width="2"/>
+        <text x="339" y="52" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#1e3a8a">2. DECODE</text>
+        <text x="339" y="72" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" fill="#334155">Extract opcode, regs, imm</text>
+
+        <line x1="427" y1="59" x2="477" y2="59" stroke="#4076e0" stroke-width="2.5"/>
+        <polygon points="477,53 489,59 477,65" fill="#4076e0"/>
+
+        <rect x="489" y="25" width="175" height="68" rx="6" fill="#e8f8ee" stroke="#2e8b57" stroke-width="2"/>
+        <text x="576" y="52" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#14532d">3. EXECUTE</text>
+        <text x="576" y="72" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11.5" fill="#334155">ALU / Mem / Update PC</text>
+      </svg>
+      <figcaption>Figure 1: Sequential Fetch-Decode-Execute pipeline steps per instruction.</figcaption>
+    </figure>
+
+    <h1 class="vlab-section-heading">3. MIPS32 Register File (32 Registers)</h1>
+    <p>MIPS32 follows a load-store architecture: arithmetic operates only on registers, while <code>lw</code> and <code>sw</code> move data between registers and memory. Register <code>$zero</code> (<code>$0</code>) is hard-wired to zero.</p>
+    <div class="vlab-table-wrap">
+      <table class="vlab-table">
+        <thead>
+          <tr><th>Name</th><th>Number</th><th>Conventional Role</th><th>Preserved?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>$zero</code></td><td><code>$0</code></td><td>Constant value 0 (writes ignored)</td><td>N/A</td></tr>
+          <tr><td><code>$at</code></td><td><code>$1</code></td><td>Assembler temporary</td><td>No</td></tr>
+          <tr><td><code>$v0 &ndash; $v1</code></td><td><code>$2 &ndash; $3</code></td><td>Return values &amp; syscall service code</td><td>No</td></tr>
+          <tr><td><code>$a0 &ndash; $a3</code></td><td><code>$4 &ndash; $7</code></td><td>Function / syscall arguments</td><td>No</td></tr>
+          <tr><td><code>$t0 &ndash; $t7</code></td><td><code>$8 &ndash; $15</code></td><td>Caller-saved temporaries</td><td>No</td></tr>
+          <tr><td><code>$s0 &ndash; $s7</code></td><td><code>$16 &ndash; $23</code></td><td>Callee-saved variables</td><td>Yes</td></tr>
+          <tr><td><code>$t8 &ndash; $t9</code></td><td><code>$24 &ndash; $25</code></td><td>Extra temporaries</td><td>No</td></tr>
+          <tr><td><code>$k0 &ndash; $k1</code></td><td><code>$26 &ndash; $27</code></td><td>Reserved for OS kernel</td><td>N/A</td></tr>
+          <tr><td><code>$gp, $sp, $fp, $ra</code></td><td><code>$28 &ndash; $31</code></td><td>Global ptr, Stack ptr (<code>0x7FFFEFFC</code>), Frame ptr, Return addr</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h1 class="vlab-section-heading">4. Instruction Formats (R, I, J)</h1>
+    <p>All MIPS32 instructions fit into three 32-bit layouts, making hardware decoding regular and fast:</p>
+    <figure class="theory-diagram">
+      <svg viewBox="0 0 680 185" width="100%" height="185" role="img" aria-label="MIPS R, I, and J Instruction Formats">
+        <text x="10" y="22" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#1e293b">R-Format:</text>
+        <rect x="95" y="6" width="90" height="28" fill="#dbeafe" stroke="#4076e0"/><text x="140" y="24" text-anchor="middle" font-size="11" font-family="Consolas">opcode (6)</text>
+        <rect x="185" y="6" width="80" height="28" fill="#fef3c7" stroke="#b45309"/><text x="225" y="24" text-anchor="middle" font-size="11" font-family="Consolas">rs (5)</text>
+        <rect x="265" y="6" width="80" height="28" fill="#fef3c7" stroke="#b45309"/><text x="305" y="24" text-anchor="middle" font-size="11" font-family="Consolas">rt (5)</text>
+        <rect x="345" y="6" width="80" height="28" fill="#dcfce7" stroke="#15803d"/><text x="385" y="24" text-anchor="middle" font-size="11" font-family="Consolas">rd (5)</text>
+        <rect x="425" y="6" width="85" height="28" fill="#f1f5f9" stroke="#64748b"/><text x="467" y="24" text-anchor="middle" font-size="11" font-family="Consolas">shamt (5)</text>
+        <rect x="510" y="6" width="150" height="28" fill="#e0e7ff" stroke="#4338ca"/><text x="585" y="24" text-anchor="middle" font-size="11" font-family="Consolas">funct (6)</text>
+
+        <text x="10" y="80" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#1e293b">I-Format:</text>
+        <rect x="95" y="64" width="90" height="28" fill="#dbeafe" stroke="#4076e0"/><text x="140" y="82" text-anchor="middle" font-size="11" font-family="Consolas">opcode (6)</text>
+        <rect x="185" y="64" width="80" height="28" fill="#fef3c7" stroke="#b45309"/><text x="225" y="82" text-anchor="middle" font-size="11" font-family="Consolas">rs (5)</text>
+        <rect x="265" y="64" width="80" height="28" fill="#dcfce7" stroke="#15803d"/><text x="305" y="82" text-anchor="middle" font-size="11" font-family="Consolas">rt (5)</text>
+        <rect x="345" y="64" width="315" height="28" fill="#fae8ff" stroke="#86198f"/><text x="502" y="82" text-anchor="middle" font-size="11" font-family="Consolas">16-bit immediate / offset (16)</text>
+
+        <text x="10" y="138" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#1e293b">J-Format:</text>
+        <rect x="95" y="122" width="90" height="28" fill="#dbeafe" stroke="#4076e0"/><text x="140" y="140" text-anchor="middle" font-size="11" font-family="Consolas">opcode (6)</text>
+        <rect x="185" y="122" width="475" height="28" fill="#ffe4e6" stroke="#be123c"/><text x="422" y="140" text-anchor="middle" font-size="11" font-family="Consolas">26-bit word target address (26)</text>
+        <text x="95" y="172" font-size="11" font-family="Consolas" fill="#64748b">Bit 31                                                                                   Bit 0</text>
+      </svg>
+      <figcaption>Figure 2: Bit-field layout of MIPS32 R, I, and J instruction formats.</figcaption>
+    </figure>
+
+    <h1 class="vlab-section-heading">5. Memory Layout &amp; Control Flow (PC Updates)</h1>
+    <p>The simulator maps code and data to standard MIPS32 virtual addresses:</p>
+    <figure class="theory-diagram">
+      <svg viewBox="0 0 680 95" width="100%" height="95" role="img" aria-label="MIPS Memory Layout Diagram">
+        <rect x="15" y="18" width="145" height="52" fill="#f1f5f9" stroke="#94a3b8"/>
+        <text x="87" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">Reserved</text>
+        <text x="87" y="57" text-anchor="middle" font-size="10.5" font-family="Consolas" fill="#64748b">0x00000000</text>
+
+        <rect x="160" y="18" width="175" height="52" fill="#dbeafe" stroke="#4076e0"/>
+        <text x="247" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">.text (Code)</text>
+        <text x="247" y="57" text-anchor="middle" font-size="10.5" font-family="Consolas" fill="#1e40af">0x00400000 &rarr;</text>
+
+        <rect x="335" y="18" width="180" height="52" fill="#fef3c7" stroke="#d97706"/>
+        <text x="425" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">.data (Static Vars)</text>
+        <text x="425" y="57" text-anchor="middle" font-size="10.5" font-family="Consolas" fill="#92400e">0x10010000 &rarr;</text>
+
+        <rect x="515" y="18" width="150" height="52" fill="#dcfce7" stroke="#15803d"/>
+        <text x="590" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Stack ($sp)</text>
+        <text x="590" y="57" text-anchor="middle" font-size="10.5" font-family="Consolas" fill="#166534">&larr; 0x7FFFEFFC</text>
+      </svg>
+      <figcaption>Figure 3: MIPS32 segment addresses used by the simulator.</figcaption>
+    </figure>
+    <p>Normally <code>PC &larr; PC + 4</code>. Conditional branches (<code>beq</code>, <code>bne</code>) compute a signed word offset relative to <code>PC + 4</code>: if taken, <code>PC &larr; (PC + 4) + (offset &times; 4)</code>. Unconditional jumps (<code>j</code>) replace the lower 28 bits using the 26-bit word target: <code>PC &larr; {(PC + 4)[31:28], target, 00}</code>.</p>
+
+    <h1 class="vlab-section-heading">6. Supported Instruction Set</h1>
+    <div class="vlab-table-wrap">
+      <table class="vlab-table">
+        <thead>
+          <tr><th>Instruction</th><th>Tier</th><th>Format</th><th>Meaning</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>add rd, rs, rt</code></td><td><span class="badge-core">Core</span></td><td>R</td><td><code>rd = rs + rt</code> (32-bit wrap)</td><td><code>add $t0, $t1, $t2</code></td></tr>
+          <tr><td><code>sub rd, rs, rt</code></td><td><span class="badge-core">Core</span></td><td>R</td><td><code>rd = rs - rt</code></td><td><code>sub $t0, $t1, $t2</code></td></tr>
+          <tr><td><code>and rd, rs, rt</code></td><td><span class="badge-core">Core</span></td><td>R</td><td><code>rd = rs &amp; rt</code> (bitwise AND)</td><td><code>and $t0, $t1, $t2</code></td></tr>
+          <tr><td><code>or rd, rs, rt</code></td><td><span class="badge-core">Core</span></td><td>R</td><td><code>rd = rs | rt</code> (bitwise OR)</td><td><code>or $t0, $t1, $t2</code></td></tr>
+          <tr><td><code>slt rd, rs, rt</code></td><td><span class="badge-core">Core</span></td><td>R</td><td><code>rd = (rs &lt; rt) ? 1 : 0</code> (signed)</td><td><code>slt $t3, $t2, $t1</code></td></tr>
+          <tr><td><code>addi rt, rs, imm</code></td><td><span class="badge-core">Core</span></td><td>I</td><td><code>rt = rs + signExt(imm)</code></td><td><code>addi $t0, $zero, 5</code></td></tr>
+          <tr><td><code>lw rt, off(base)</code></td><td><span class="badge-core">Core</span></td><td>I</td><td><code>rt = Mem[base + off]</code> (word-aligned)</td><td><code>lw $t0, 0($s0)</code></td></tr>
+          <tr><td><code>sw rt, off(base)</code></td><td><span class="badge-core">Core</span></td><td>I</td><td><code>Mem[base + off] = rt</code> (word-aligned)</td><td><code>sw $t0, 4($s0)</code></td></tr>
+          <tr><td><code>beq rs, rt, lbl</code></td><td><span class="badge-core">Core</span></td><td>I</td><td>If <code>rs == rt</code>, branch to <code>lbl</code></td><td><code>beq $t3, $zero, done</code></td></tr>
+          <tr><td><code>bne rs, rt, lbl</code></td><td><span class="badge-core">Core</span></td><td>I</td><td>If <code>rs != rt</code>, branch to <code>lbl</code></td><td><code>bne $t2, $zero, loop</code></td></tr>
+          <tr><td><code>j lbl</code></td><td><span class="badge-core">Core</span></td><td>J</td><td>Unconditional jump to <code>lbl</code></td><td><code>j loop</code></td></tr>
+          <tr><td><code>la rt, lbl</code></td><td><span class="badge-bonus">Bonus</span></td><td>Pseudo</td><td>Load 32-bit label address (<code>lui</code>+<code>ori</code>)</td><td><code>la $s0, arr</code></td></tr>
+          <tr><td><code>li / move / nop</code></td><td><span class="badge-bonus">Bonus</span></td><td>Pseudo/R</td><td>Load immediate / copy reg / no-op</td><td><code>li $v0, 10</code></td></tr>
+          <tr><td><code>sll / andi / ori / slti / jr / syscall</code></td><td><span class="badge-bonus">Bonus</span></td><td>R / I</td><td>Shift, imm logic/cmp, jump reg, print/exit</td><td><code>syscall</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><em>Note:</em> Two's-complement addition (<code>add</code>, <code>addi</code>) wraps cleanly modulo 2<sup>32</sup>; hardware arithmetic overflow traps are not modelled in this introductory simulator.</p>
+  </main>
+
+  <script src="js/layout.js"></script>
+</body>
+</html>

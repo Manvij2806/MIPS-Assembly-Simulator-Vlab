@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4076e0">
+  <title>Technical Report | MIPS Assembly Simulator - Virtual Labs</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: #1e293b;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 24px;
+      line-height: 1.55;
+      font-size: 14.5px;
+    }
+    .report-sheet {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dce3ed;
+      padding: 36px 44px;
+    }
+    .print-bar {
+      max-width: 840px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      background: #4076e0;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    h1 { font-size: 1.7rem; color: #1a2433; margin: 0 0 6px; }
+    h2 { font-size: 1.2rem; color: #1f4ba8; border-bottom: 1px solid #dce3ed; padding-bottom: 4px; margin: 22px 0 10px; }
+    .meta-box {
+      background: #f8fafd;
+      border: 1px solid #dce3ed;
+      padding: 10px 14px;
+      margin: 12px 0 18px;
+      font-size: 0.92rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 9px;
+      text-align: left;
+    }
+    th { background: #f0f4fa; }
+    code, pre { font-family: Consolas, monospace; font-size: 0.86rem; }
+    pre {
+      background: #f6f8fb;
+      border: 1px solid #dce3ed;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
+    .diagram-box {
+      border: 1px solid #dce3ed;
+      padding: 12px;
+      margin: 12px 0;
+      text-align: center;
+      background: #fafcff;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 11pt; }
+      .print-bar { display: none; }
+      .report-sheet { border: none; padding: 0; max-width: 100%; }
+      h2 { page-break-after: avoid; }
+      table, .diagram-box { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <a href="../index.html">&larr; Back to Virtual Lab</a>
+    <button type="button" class="btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <article class="report-sheet">
+    <h1>MIPS Assembly Simulator &mdash; Virtual Lab Technical Report</h1>
+    <div class="meta-box">
+      <strong>Student Name:</strong> [Student Name] &nbsp;|&nbsp;
+      <strong>Roll Number:</strong> [Roll Number] &nbsp;|&nbsp;
+      <strong>Institute:</strong> [Your Institute]<br>
+      <strong>Hosted Vercel URL:</strong> [https://your-project.vercel.app]
+    </div>
+
+    <h2>1. Introduction and Objectives</h2>
+    <p>First-time computer architecture learners often struggle to connect assembly mnemonics with 32-bit machine encoding, register updates, and memory addressing. This Virtual Lab experiment ("MIPS Assembly Simulator") follows the official Virtual Labs (<code>vlab.co.in</code>) structure of the IIT Kharagpur Computer Organisation and Architecture Lab and runs entirely offline in standard browsers without external frameworks or build tools.</p>
+    <ul>
+      <li>Teach MIPS32 assembly syntax, register conventions, and the fetch-decode-execute cycle.</li>
+      <li>Provide an integrated two-pass assembler with line-numbered error diagnostics and 32-bit hex encoding.</li>
+      <li>Visualize register, Program Counter (<code>PC</code>), and memory state changes after every step, with reversible Step Back undo.</li>
+    </ul>
+
+    <h2>2. Theory Summary</h2>
+    <p>MIPS32 is a 32-bit RISC load-store architecture featuring 32 general-purpose registers (<code>$zero</code> hard-wired to 0, temporaries <code>$t0&ndash;$t9</code>, saved <code>$s0&ndash;$s7</code>, stack pointer <code>$sp = 0x7FFFEFFC</code>) and three fixed-width 32-bit instruction formats: <strong>R-type</strong> (<code>opcode|rs|rt|rd|shamt|funct</code>), <strong>I-type</strong> (<code>opcode|rs|rt|imm16</code>), and <strong>J-type</strong> (<code>opcode|target26</code>). Sequential execution advances <code>PC &larr; PC + 4</code>, while <code>beq</code>/<code>bne</code> use PC+4-relative signed word offsets and <code>j</code> sets a 26-bit word target.</p>
+
+    <h2>3. System Design &amp; Architecture</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 720 110" width="100%" height="110" role="img" aria-label="Simulator Architecture Diagram">
+        <rect x="8" y="24" width="120" height="58" rx="5" fill="#edf3fd" stroke="#4076e0" stroke-width="1.8"/>
+        <text x="68" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Code Editor</text>
+        <text x="68" y="66" text-anchor="middle" font-size="10.5" fill="#475569">Gutter + BP dots</text>
+
+        <line x1="128" y1="53" x2="154" y2="53" stroke="#4076e0" stroke-width="2"/>
+        <polygon points="154,48 164,53 154,58" fill="#4076e0"/>
+
+        <rect x="164" y="24" width="130" height="58" rx="5" fill="#edf3fd" stroke="#4076e0" stroke-width="1.8"/>
+        <text x="229" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Assembler</text>
+        <text x="229" y="66" text-anchor="middle" font-size="10.5" fill="#475569">2-Pass / 32b Hex</text>
+
+        <line x1="294" y1="53" x2="320" y2="53" stroke="#4076e0" stroke-width="2"/>
+        <polygon points="320,48 330,53 320,58" fill="#4076e0"/>
+
+        <rect x="330" y="24" width="120" height="58" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="390" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Memory Image</text>
+        <text x="390" y="66" text-anchor="middle" font-size="10.5" fill="#78350f">.text / .data</text>
+
+        <line x1="450" y1="53" x2="476" y2="53" stroke="#4076e0" stroke-width="2"/>
+        <polygon points="476,48 486,53 476,58" fill="#4076e0"/>
+
+        <rect x="486" y="24" width="102" height="58" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+        <text x="537" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">MipsCPU</text>
+        <text x="537" y="66" text-anchor="middle" font-size="10.5" fill="#166534">Fetch/Exec/Delta</text>
+
+        <line x1="588" y1="53" x2="614" y2="53" stroke="#4076e0" stroke-width="2"/>
+        <polygon points="614,48 624,53 614,58" fill="#4076e0"/>
+
+        <rect x="624" y="24" width="88" height="58" rx="5" fill="#edf3fd" stroke="#4076e0" stroke-width="1.8"/>
+        <text x="668" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">UI View</text>
+        <text x="668" y="66" text-anchor="middle" font-size="10.5" fill="#475569">Regs/Mem/Log</text>
+      </svg>
+    </div>
+    <table>
+      <thead><tr><th>Segment</th><th>Base Address</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>.text</code></td><td><code>0x00400000</code></td><td>Assembled 32-bit instruction words</td></tr>
+        <tr><td><code>.data</code></td><td><code>0x10010000</code></td><td>Static <code>.word</code>, <code>.space</code>, and <code>.asciiz</code> allocations</td></tr>
+        <tr><td>Stack (<code>$sp</code>)</td><td><code>0x7FFFEFFC</code></td><td>Runtime stack pointer initialized at top of user stack</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Assembler Design</h2>
+    <p><code>js/assembler.js</code> runs in two passes. Pass 1 strips comments, validates directives, builds little-endian <code>.data</code> memory, resolves duplicate labels, and assigns <code>.text</code> addresses (reserving 8 bytes for <code>la</code> pseudo-instructions expanded into <code>lui</code> + <code>ori</code>). Pass 2 checks register validity, 16-bit immediate bounds, <code>offset(base)</code> syntax, and undefined labels, accumulating all errors with line numbers and edit-distance mnemonic suggestions (e.g., <code>addd &rarr; add</code>).</p>
+
+    <h2>5. Execution Engine &amp; Delta Model</h2>
+    <p><code>js/cpu.js</code> implements a reversible fetch-decode-execute loop. Every <code>step()</code> decodes the 32-bit instruction word and emits a delta object <code>{ pc_before, pc_after, instr, changedRegs, changedMem, pcChanged, halted, error, explanation, fields }</code>. Pushing deltas onto an undo stack enables lossless <strong>Step Back</strong>. Continuous <code>Run</code> checks line breakpoints before each step, supports <strong>Continue</strong>, and enforces a 100,000-instruction infinite-loop guard. Unaligned <code>lw</code>/<code>sw</code> accesses trigger clear runtime errors.</p>
+
+    <h2>6. UI/UX &amp; Virtual Labs Learning Features</h2>
+    <p><code>js/layout.js</code> and <code>css/vlabs.css</code> inject the standard Virtual Labs header, breadcrumbs, 9-link sidebar (<code>#4076e0</code> active highlight, responsive mobile drawer), and footer across all 9 HTML pages without server-side includes. In <code>simulation.html</code>, the <strong>Last Instruction Explanation</strong> banner pairs plain-English behavior with bit-field values, while yellow cell highlights (with <code>old &rarr; new</code> tooltips), green PC rows, red breakpoint dots, and HEX/DEC/BIN register toggles guide novice learners.</p>
+
+    <h2>7. Test Cases &amp; Verification</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Test Case</th><th>Expected State</th><th>Observed Simulator State</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td>Array Sum <code>{3,7,2,9,4}</code></td><td><code>$t0=25</code>, <code>Mem=25</code>, 52 instrs</td><td><code>$t0=25</code>, <code>Mem=25</code>, 52 instrs</td><td>PASS</td></tr>
+        <tr><td>T2</td><td>Factorial (<code>5!</code>, <code>0!</code>, <code>1!</code>)</td><td><code>120</code>, <code>1</code>, <code>1</code></td><td><code>120</code>, <code>1</code>, <code>1</code></td><td>PASS</td></tr>
+        <tr><td>T3</td><td>Array Max <code>{12,45,7,89,23,56}</code></td><td><code>$t0=89</code>, <code>Mem=89</code></td><td><code>$t0=89</code>, <code>Mem=89</code></td><td>PASS</td></tr>
+        <tr><td>T4</td><td>Negatives, Wraparound, <code>$zero</code></td><td><code>0x7FFFFFFF+1 = -2147483648</code>, <code>$zero=0</code></td><td>Matches all assertions</td><td>PASS</td></tr>
+        <tr><td>T5</td><td>Machine Encodings</td><td><code>0x012A4020</code>, <code>0x20080005</code>, <code>0x8E080000</code>, etc.</td><td>Exact match on all 6</td><td>PASS</td></tr>
+        <tr><td>T6</td><td>Assembler Diagnostics</td><td>Errors at lines 3, 4, 5, 7, 9, 12</td><td>All 6 reported accurately</td><td>PASS</td></tr>
+        <tr><td>T7</td><td>Breakpoints, Unaligned <code>lw</code>, Undo</td><td>Halt, catch error, restore <code>Mem=10</code></td><td>Verified in <code>test-runner.html</code></td><td>PASS</td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Limitations &amp; Future Work</h2>
+    <p>Current limitations include single-cycle behavioral execution (no pipeline hazard stalls or cache hierarchy), wraparound arithmetic without overflow traps, word-aligned <code>lw</code>/<code>sw</code> only, and browser-local <code>localStorage</code> persistence for quizzes and feedback. Future work can add 5-stage pipeline visualization, <code>jal</code>/<code>jalr</code> stack-frame tracing, and byte/halfword memory instructions.</p>
+
+    <h2>9. Conclusion</h2>
+    <p>The MIPS Assembly Simulator Virtual Lab provides a clean, offline-capable, Vercel-ready educational platform that unifies Virtual Labs pedagogy with an accurate, inspectable MIPS32 execution engine.</p>
+  </article>
+</body>
+</html>

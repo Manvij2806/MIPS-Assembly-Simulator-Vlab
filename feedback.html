@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4076e0">
+
+  <title>Feedback | MIPS Assembly Simulator - Virtual Labs</title>
+
+  <link rel="stylesheet" href="css/vlabs.css">
+
+  <style>
+    .feedback-page {
+      font-family: Verdana, Geneva, sans-serif;
+      color: #222;
+      padding: 10px 15px;
+      background: #fff;
+    }
+
+    .feedback-page .feedback-heading {
+      color: #3979a8;
+      font-size: 23px;
+      font-weight: normal;
+      text-decoration: underline;
+      margin-bottom: 20px;
+    }
+
+    .feedback-page p {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .feedback-page .feedback-button {
+      display: inline-block;
+      margin-top: 22px;
+      margin-bottom: 20px;
+      padding: 12px 17px;
+      color: #438dbb;
+      background: white;
+      border: 1px solid #65b5e5;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .feedback-page .feedback-button:hover {
+      background: #eaf6fc;
+    }
+
+    .feedback-page .feedback-thanks {
+      margin-top: 20px;
+    }
+
+    .feedback-page .feedback-thanks p {
+      margin-bottom: 0;
+    }
+
+    .feedback-form-container {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+
+    .feedback-form-container h3 {
+      font-size: 20px;
+      font-weight: normal;
+      margin-bottom: 20px;
+    }
+
+    .feedback-page .vlab-form-group {
+      margin-bottom: 18px;
+    }
+
+    .feedback-page .vlab-form-group label {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .feedback-page input,
+    .feedback-page select,
+    .feedback-page textarea {
+      max-width: 100%;
+    }
+
+    .feedback-history {
+      margin-top: 30px;
+    }
+
+    .feedback-history h3 {
+      font-size: 20px;
+      font-weight: normal;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body data-page="feedback">
+
+  <main id="main-content" class="vlab-main">
+
+    <section class="feedback-page">
+
+      <h2 class="feedback-heading">Feedback</h2>
+
+      <p>Dear User,</p>
+
+      <p>
+        Thanks for using the MIPS Assembly Simulator Virtual Lab.
+        Your opinion is valuable to us. To help us improve, we'd
+        like to ask you a few questions about your experience.
+        It will only take 3 minutes, and your answers will help
+        us make this Virtual Lab better for you and other users.
+      </p>
+
+      <button type="button" class="feedback-button" id="open-feedback">
+        Share Your Experience
+      </button>
+
+      <div class="feedback-thanks">
+        <p>Thanks for your time!</p>
+        <strong>The MIPS Assembly Simulator Team</strong>
+      </div>
+
+      <!-- Feedback Form -->
+
+      <div id="feedback-container" class="feedback-form-container" hidden>
+
+        <h3>Share Your Experience</h3>
+
+
+
+        <div id="fb-success" class="vlab-form-success"
+          hidden role="status" aria-live="polite"></div>
+
+        <form id="feedback-form" class="vlab-form" novalidate>
+
+          <div class="vlab-form-group">
+            <label for="fb-name">Name <span>*</span></label>
+            <input id="fb-name" name="name" type="text"
+              required placeholder="Enter your full name">
+            <div id="fb-name-err" class="vlab-form-error" hidden></div>
+          </div>
+
+          <div class="vlab-form-group">
+            <label for="fb-email">Email (optional)</label>
+            <input id="fb-email" name="email" type="email"
+              placeholder="you@example.edu">
+            <div id="fb-email-err" class="vlab-form-error" hidden></div>
+          </div>
+
+          <div class="vlab-form-group">
+            <label for="fb-rating">Overall Rating (1 to 5) <span>*</span></label>
+
+            <select id="fb-rating" name="rating" required>
+              <option value="">-- Select a rating --</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Needs Improvement</option>
+            </select>
+
+            <div id="fb-rating-err" class="vlab-form-error" hidden></div>
+          </div>
+
+          <div class="vlab-form-group">
+            <label for="fb-comments">
+              Comments / Suggestions <span>*</span>
+            </label>
+
+            <textarea id="fb-comments" name="comments"
+              rows="4" required
+              placeholder="What worked well? What could be improved?"></textarea>
+
+            <div id="fb-comments-err" class="vlab-form-error" hidden></div>
+          </div>
+
+          <button type="submit" class="vlab-btn" id="fb-submit">
+            Submit Feedback
+          </button>
+
+        </form>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="js/layout.js"></script>
+
+  <script>
+    (function () {
+
+      var KEY = 'vlab_mips_feedback_entries';
+
+      var form = document.getElementById('feedback-form');
+      var successBox = document.getElementById('fb-success');
+      var historyBox = document.getElementById('fb-history');
+      var feedbackContainer = document.getElementById('feedback-container');
+
+      // Open feedback form
+
+      document.getElementById('open-feedback').addEventListener('click', function () {
+        feedbackContainer.hidden = false;
+        feedbackContainer.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      });
+
+      function escapeText(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function loadEntries() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function renderHistory() {
+
+        var entries = loadEntries();
+
+        if (!entries.length) {
+          historyBox.innerHTML =
+            '<p style="color:#5b6676;">No feedback submitted in this browser yet.</p>';
+          return;
+        }
+
+        var html =
+          '<div class="vlab-table-wrap">' +
+          '<table class="vlab-table">' +
+          '<thead><tr>' +
+          '<th>Name</th>' +
+          '<th>Rating</th>' +
+          '<th>Comments</th>' +
+          '<th>Submitted</th>' +
+          '</tr></thead><tbody>';
+
+        for (var i = entries.length - 1; i >= 0; i--) {
+
+          var item = entries[i];
+
+          html +=
+            '<tr>' +
+            '<td>' + escapeText(item.name) + '</td>' +
+            '<td>' + escapeText(item.rating) + '/5</td>' +
+            '<td>' + escapeText(item.comments) + '</td>' +
+            '<td>' + escapeText(item.timestamp) + '</td>' +
+            '</tr>';
+        }
+
+        html += '</tbody></table></div>';
+
+        historyBox.innerHTML = html;
+      }
+
+      function setErr(id, msg) {
+
+        var el = document.getElementById(id);
+
+        if (msg) {
+          el.textContent = msg;
+          el.hidden = false;
+        } else {
+          el.textContent = '';
+          el.hidden = true;
+        }
+      }
+
+      form.addEventListener('submit', function (ev) {
+
+        ev.preventDefault();
+
+        successBox.hidden = true;
+
+        var name = document.getElementById('fb-name').value.trim();
+        var email = document.getElementById('fb-email').value.trim();
+        var rating = document.getElementById('fb-rating').value;
+        var comments = document.getElementById('fb-comments').value.trim();
+
+        var valid = true;
+
+        if (!name) {
+          setErr('fb-name-err', 'Please enter your name.');
+          valid = false;
+        } else {
+          setErr('fb-name-err', '');
+        }
+
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setErr('fb-email-err', 'Please enter a valid email address.');
+          valid = false;
+        } else {
+          setErr('fb-email-err', '');
+        }
+
+        if (!rating) {
+          setErr('fb-rating-err', 'Please select a rating.');
+          valid = false;
+        } else {
+          setErr('fb-rating-err', '');
+        }
+
+        if (!comments || comments.length < 5) {
+          setErr('fb-comments-err', 'Please enter at least 5 characters.');
+          valid = false;
+        } else {
+          setErr('fb-comments-err', '');
+        }
+
+        if (!valid) return;
+
+        var entries = loadEntries();
+
+        entries.push({
+          name: name,
+          email: email,
+          rating: rating,
+          comments: comments,
+          timestamp: new Date().toLocaleString()
+        });
+
+        try {
+
+          localStorage.setItem(KEY, JSON.stringify(entries));
+
+        } catch (e) {
+
+          successBox.textContent =
+            'Unable to save feedback in this browser. Please check browser storage settings.';
+
+          successBox.hidden = false;
+          return;
+
+        }
+
+        successBox.textContent =
+          'Thank you, ' + name + '! Your feedback (' +
+          rating + '/5) has been recorded locally.';
+
+        successBox.hidden = false;
+
+        form.reset();
+
+        renderHistory();
+
+      });
+
+      renderHistory();
+
+    })();
+  </script>
+
+</body>
+</html>

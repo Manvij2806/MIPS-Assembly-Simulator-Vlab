@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4076e0">
+  <title>Test Runner | MIPS Assembly Simulator - Virtual Labs</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1e293b;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dce3ed;
+      border-radius: 6px;
+      padding: 24px 28px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.5rem;
+      color: #1f3b70;
+    }
+    .summary {
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin: 14px 0 18px;
+    }
+    .summary.pass {
+      background: #dcfce7;
+      border: 1px solid #4ade80;
+      color: #14532d;
+    }
+    .summary.fail {
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      color: #7f1d1d;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid #dce3ed;
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f0f4fa;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .badge.pass { background: #dcfce7; color: #166534; }
+    .badge.fail { background: #fee2e2; color: #991b1b; }
+    .mono { font-family: Consolas, monospace; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MIPS Assembly Simulator &mdash; Automated Verification Suite</h1>
+    <p>Runs T1&ndash;T7 directly against <code>js/assembler.js</code>, <code>js/cpu.js</code>, and <code>js/samples.js</code>. See <a href="verification.md">verification.md</a> for hand-calculated traces.</p>
+    <div id="test-summary" class="summary">Running tests...</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Test Case</th>
+          <th>Status</th>
+          <th>Observed Output</th>
+        </tr>
+      </thead>
+      <tbody id="test-results-body"></tbody>
+    </table>
+  </div>
+
+  <script src="../js/assembler.js"></script>
+  <script src="../js/cpu.js"></script>
+  <script src="../js/samples.js"></script>
+  <script src="tests.js"></script>
+  <script>
+    (function () {
+      var results = window.MipsVerificationTests.runAllTests();
+      var tbody = document.getElementById('test-results-body');
+      var summary = document.getElementById('test-summary');
+      var passed = 0;
+
+      var html = '';
+      for (var i = 0; i < results.length; i++) {
+        var r = results[i];
+        if (r.passed) passed += 1;
+        html += '<tr>' +
+          '<td class="mono"><strong>' + r.id + '</strong></td>' +
+          '<td>' + r.title + '</td>' +
+          '<td><span class="badge ' + (r.passed ? 'pass' : 'fail') + '">' + (r.passed ? 'PASS' : 'FAIL') + '</span></td>' +
+          '<td class="mono">' + r.detail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</td>' +
+          '</tr>';
+      }
+      tbody.innerHTML = html;
+
+      var allOk = passed === results.length;
+      summary.className = 'summary ' + (allOk ? 'pass' : 'fail');
+      summary.textContent = passed + ' / ' + results.length + ' tests passed' + (allOk ? ' (ALL PASSING)' : ' (FAILURES DETECTED)');
+      window.__TEST_RESULTS__ = { passed: passed, total: results.length, results: results };
+    })();
+  </script>
+</body>
+</html>

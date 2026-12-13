@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4076e0">
+
+  <title>Aim | MIPS Assembly Simulator - Virtual Labs</title>
+
+  <link rel="stylesheet" href="css/vlabs.css">
+</head>
+
+<body data-page="aim">
+
+  <main id="main-content" class="vlab-main">
+
+    <!-- AIM -->
+    
+
+    <p class="vlab-lead-bold">
+      To understand the working of the MIPS32 architecture by writing,
+      assembling, and executing MIPS assembly programs using an interactive
+      simulator, and to observe how registers, the Program Counter (PC),
+      and data memory change after each instruction.
+    </p>
+
+    <!-- OBJECTIVES -->
+    <h3 class="vlab-section-heading">Objectives:</h3>
+
+    <p class="vlab-lead-bold">
+      The main objective of this experiment is to understand MIPS32 assembly
+      language, the fetch-decode-execute cycle, and how registers, the
+      Program Counter (PC), and data memory change step by step.
+    </p>
+
+    <ol>
+      <li>
+        Understand the fundamentals of MIPS32 assembly language and how
+        the CPU executes instructions through the fetch-decode-execute cycle.
+      </li>
+
+      <li>
+        Write, assemble, and execute small MIPS assembly programs step by
+        step using registers, data memory, branches, and jumps.
+      </li>
+
+      <li>
+        Observe how the 32 general-purpose registers, Program Counter (PC),
+        and data memory change after every individual instruction.
+      </li>
+
+      <li>
+        Identify and understand assembler errors and runtime errors
+        while executing MIPS programs.
+      </li>
+    </ol>
+
+    <!-- EXAMPLE -->
+    <p class="vlab-sublead-bold">
+      Loading Data and Examining the Behaviour of the MIPS Simulator
+      (refer to the Procedure tab for controls):
+    </p>
+
+    <p>
+      Consider a minimal three-instruction arithmetic sequence that adds
+      two constants and stores the result in <code>$t0</code>:
+    </p>
+
+    <pre>addi $t1, $zero, 5     # Load 5 into $t1
+addi $t2, $zero, 7     # Load 7 into $t2
+add  $t0, $t1, $t2     # $t0 = $t1 + $t2 = 12</pre>
+
+    <p>
+      As you click <strong>Step</strong>, observe the
+      <strong>Last Instruction Explanation</strong> panel decoding each
+      32-bit machine word into its opcode, source registers
+      (<code>rs</code>, <code>rt</code>), destination register
+      (<code>rd</code>), and function code.
+
+      After the third step, verify that <code>$t0</code> turns yellow and
+      updates from <code>0</code> to <code>12</code>
+      (<code>0x0000000C</code>), while the Program Counter advances by
+      4 bytes per instruction.
+    </p>
+
+    <!-- LEARNING ACTIVITIES -->
+    <h3 class="vlab-section-heading">Recommended Learning Activities:</h3>
+
+    <ul>
+      <li>
+        <strong>Basic Stage:</strong>
+        Complete the <a href="pretest.html">Pretest</a>, then open the
+        <a href="simulation.html">Simulation</a> tab and step through the
+        provided sample programs (Array Sum, Factorial, Maximum, and
+        Basic ALU Demo) while observing register and memory highlights.
+      </li>
+
+      <li>
+        <strong>Advanced Stage:</strong>
+        Write your own MIPS programs in the editor, solve the assignment
+        statements below using loops and memory addressing, and evaluate
+        your understanding with the <a href="posttest.html">Posttest</a>.
+      </li>
+    </ul>
+
+    <!-- COLOUR CONFIGURATION -->
+    <h3 class="vlab-section-heading">
+      Colour Configuration Used in the Simulator:
+    </h3>
+
+    <ul class="color-legend-list">
+
+      <li>
+        <span class="swatch yellow" aria-hidden="true"></span>
+        <span>
+          <strong>Yellow:</strong>
+          Register or memory word modified by the most recently executed
+          instruction (hover for <code>old → new</code> tooltip).
+        </span>
+      </li>
+
+      <li>
+        <span class="swatch green" aria-hidden="true"></span>
+        <span>
+          <strong>Green row:</strong>
+          Instruction at the current Program Counter (<code>PC</code>),
+          about to execute next.
+        </span>
+      </li>
+
+      <li>
+        <span class="swatch red-dot" aria-hidden="true"></span>
+        <span>
+          <strong>Red dot:</strong>
+          Active breakpoint in the editor gutter or assembled listing.
+        </span>
+      </li>
+
+      <li>
+        <span class="swatch red-text" aria-hidden="true"></span>
+        <span>
+          <strong>Red highlight / text:</strong>
+          Assembler syntax error or runtime error (click an error to
+          jump to its line).
+        </span>
+      </li>
+
+      <li>
+        <span class="swatch grey" aria-hidden="true"></span>
+        <span>
+          <strong>Grey / Neutral:</strong>
+          Unchanged register or memory cell.
+        </span>
+      </li>
+
+    </ul>
+
+    <!-- TEST PLAN -->
+    <h3 class="vlab-section-heading">Test Plan:</h3>
+
+    <ol>
+      <li>
+        Run the three benchmark samples (Array Sum, Factorial of 5,
+        and Array Maximum) and confirm their final register or memory
+        values match <code>25</code>, <code>120</code>, and
+        <code>89</code>, respectively.
+      </li>
+
+      <li>
+        Set a breakpoint on a <code>beq</code> or <code>bne</code>
+        instruction and step through both a <em>taken</em> branch
+        iteration and the final <em>not-taken</em> iteration,
+        verifying the PC update.
+      </li>
+
+      <li>
+        Load the deliberately broken demo program (or introduce an
+        unknown mnemonic or out-of-range immediate) and verify that
+        line-numbered error diagnostics appear and clicking an error
+        jumps to that line.
+      </li>
+    </ol>
+
+    <!-- ASSIGNMENTS -->
+    <h3 class="vlab-section-heading">Assignment Statements:</h3>
+
+    <ol>
+      <li>
+        <strong>Swap Two Memory Words:</strong>
+        Declare two words <code>x: .word 15</code> and
+        <code>y: .word 42</code> in <code>.data</code>, load both into
+        registers, and store them back in swapped locations.
+      </li>
+
+      <li>
+        <strong>Count Even Numbers in an Array:</strong>
+        Traverse an integer array in <code>.data</code> using
+        <code>andi $t3, $t2, 1</code> (or repeated subtraction)
+        and count how many elements are even.
+      </li>
+
+      <li>
+        <strong>Sum 1 to N Using a Loop:</strong>
+        Compute the sum <code>1 + 2 + ... + N</code> for
+        <code>N = 10</code> using <code>addi</code>, <code>add</code>,
+        <code>slt</code>, and <code>beq</code>, storing
+        <code>55</code> in memory.
+      </li>
+
+      <li>
+        <strong>Reverse an Array in Memory:</strong>
+        Use two pointers (front and back) to reverse a 5-element
+        <code>.word</code> array in place and inspect the updated
+        data memory table.
+      </li>
+    </ol>
+
+  </main>
+
+  <script src="js/layout.js"></script>
+
+</body>
+</html>
