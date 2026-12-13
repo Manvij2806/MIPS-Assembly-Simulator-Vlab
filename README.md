@@ -14,12 +14,11 @@ An interactive, browser-based simulator for writing, assembling and executing MI
 3. [Aim and Objectives](#aim-and-objectives)
 4. [Tech Stack](#tech-stack)
 5. [Run Locally](#run-locally)
-6. [Running the Tests](#running-the-tests)
-7. [Deployment](#deployment)
-8. [Troubleshooting](#troubleshooting)
-9. [Project Structure](#project-structure)
-10. [Developer Details](#developer-details)
-11. [Contributors](#contributors)
+6. [Deployment](#deployment)
+7. [Troubleshooting](#troubleshooting)
+8. [Project Structure](#project-structure)
+9. [Developer Details](#developer-details)
+10. [Contributors](#contributors)
 
 ---
 
