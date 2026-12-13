@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,29 +8,115 @@
   <title>Procedure | MIPS Assembly Simulator - Virtual Labs</title>
   <link rel="stylesheet" href="css/vlabs.css">
 </head>
+
 <body data-page="procedure">
   <main id="main-content" class="vlab-main">
 
-    <h1 class="vlab-section-heading">Step-by-Step Guide to Using the Simulator:</h1>
+    <h1 class="vlab-section-heading">
+      Step-by-Step Guide to Using the Simulator
+    </h1>
+
     <ol>
-      <li><strong>Load a Sample Program:</strong> Open the <a href="simulation.html">Simulation</a> page and choose a sample from the <em>Sample</em> dropdown (for example, <em>1. Array Sum {3, 7, 2, 9, 4} &rarr; 25</em>).</li>
-      <li><strong>Assemble the Code:</strong> Click <strong>Assemble</strong> (loading a sample also assembles automatically). Verify that the status badge reads <code>Ready</code> and the assembled machine code listing appears under <em>Assembled Listing (.text)</em>.</li>
-      <li><strong>Step Through One Instruction at a Time:</strong> Click <strong>Step</strong> to execute the green-highlighted instruction at the current <code>PC</code>. Use <strong>Step Back</strong> at any time to undo the previous instruction.</li>
-      <li><strong>Observe Highlights &amp; Explanations:</strong> After each step, check the <strong>Last Instruction Explanation</strong> banner for a plain-English summary and bit-field breakdown. Registers and memory words modified by that instruction turn <strong>yellow</strong> (hover to inspect <code>old &rarr; new</code>). Switch register formatting between <strong>HEX</strong>, <strong>DEC</strong>, and <strong>BIN</strong> as needed.</li>
-      <li><strong>Set a Breakpoint:</strong> Click any line number in the editor gutter (or click a row in the assembled listing) to place or remove a <strong>red breakpoint dot</strong>.</li>
-      <li><strong>Run &amp; Continue:</strong> Adjust the <strong>Speed</strong> slider and click <strong>Run</strong>. Execution pauses automatically <em>before</em> the breakpoint line; click <strong>Continue</strong> to resume past it, or <strong>Pause</strong> to stop manually. (An automatic 100,000-instruction guard stops infinite loops.)</li>
-      <li><strong>Reset:</strong> Click <strong>Reset</strong> to restore initial registers (<code>$sp = 0x7FFFEFFC</code>), <code>PC = 0x00400000</code>, and initial <code>.data</code> memory without losing your code or breakpoints.</li>
-      <li><strong>Write Your Own Program:</strong> Clear or edit the assembly text in the editor using <code>.data</code>, <code>.text</code>, labels, and supported MIPS instructions, then click <strong>Assemble</strong>.</li>
-      <li><strong>Read &amp; Fix Errors:</strong> If your code has syntax errors, the red <em>Assembler Errors</em> panel lists every error with its line number. Click any error message to jump directly to and highlight that line in the editor.</li>
+      <li>
+        <strong>Load a Sample Program:</strong>
+        Open the <a href="simulation.html">Simulation</a> page and select
+        a program from the <em>Sample</em> dropdown, such as
+        <em>1. Array Sum {3, 7, 2, 9, 4} → 25</em>.
+      </li>
+
+      <li>
+        <strong>Assemble the Code:</strong>
+        Click <strong>Assemble</strong>. Loading a sample also assembles
+        it automatically. Verify that the status displays <code>Ready</code>
+        and the machine code appears under
+        <em>Assembled Listing (.text)</em>.
+      </li>
+
+      <li>
+        <strong>Execute Instructions Step by Step:</strong>
+        Click <strong>Step</strong> to execute the instruction highlighted
+        at the current <code>PC</code>. Use <strong>Step Back</strong>
+        to undo the previous instruction.
+      </li>
+
+      <li>
+        <strong>Observe Execution Details:</strong>
+        After each step, examine the <em>Last Instruction Explanation</em>
+        for the instruction summary and bit-field details. Observe changes
+        in registers and memory, and switch between <strong>HEX</strong>,
+        <strong>DEC</strong> and <strong>BIN</strong> formats as required.
+      </li>
+
+      <li>
+        <strong>Set a Breakpoint:</strong>
+        Click a line number in the editor gutter or a row in the assembled
+        listing to set or remove a breakpoint.
+      </li>
+
+      <li>
+        <strong>Run the Program:</strong>
+        Adjust the <strong>Speed</strong> slider and click
+        <strong>Run</strong>. Execution pauses before reaching a breakpoint.
+        Click <strong>Continue</strong> to resume or <strong>Pause</strong>
+        to stop execution manually.
+      </li>
+
+      <li>
+        <strong>Reset the Simulator:</strong>
+        Click <strong>Reset</strong> to restore the initial register values,
+        <code>$sp = 0x7FFFEFFC</code>, <code>PC = 0x00400000</code>,
+        and initial <code>.data</code> memory without losing your code
+        or breakpoints.
+      </li>
+
+      <li>
+        <strong>Write Your Own Program:</strong>
+        Enter or modify assembly code in the editor using
+        <code>.data</code>, <code>.text</code>, labels and supported
+        MIPS instructions. Click <strong>Assemble</strong> to translate
+        the program.
+      </li>
+
+      <li>
+        <strong>Identify and Correct Errors:</strong>
+        If the program contains syntax errors, check the
+        <em>Assembler Errors</em> panel. Click an error message to locate
+        the corresponding line, correct the code and assemble again.
+      </li>
     </ol>
 
-    <h1 class="vlab-section-heading">Experiments to Try:</h1>
-    <ul>
-      <li><strong>Experiment 1 (Array Sum):</strong> Run Sample 1 and verify <code>$t0 = 25</code> and memory address <code>0x10010018</code> (<code>result</code>) holds <code>25</code>.</li>
-      <li><strong>Experiment 2 (Factorial of 5):</strong> Run Sample 2 and trace how the inner <code>add</code> loop multiplies without using a <code>mul</code> instruction to produce <code>120</code> in <code>fact</code>.</li>
-      <li><strong>Experiment 3 (Find Maximum):</strong> Run Sample 3 and place a breakpoint on <code>slt $t4, $t0, $t3</code> to observe each comparison until <code>$t0 = 89</code>.</li>
-      <li><strong>Experiment 4 (Error Recovery):</strong> Load Sample 5 (Broken Program), click each line-numbered error, fix all four bugs, and re-assemble until the status turns <code>Ready</code>.</li>
-    </ul>
+    <h1 class="vlab-section-heading">Experiments to Try</h1>
+
+    <ol>
+      <li>
+        <strong>Experiment 1 – Array Sum:</strong>
+        Run Sample 1 and verify that <code>$t0 = 25</code> and memory
+        address <code>0x10010018</code> (<code>result</code>) contains
+        the value <code>25</code>.
+      </li>
+
+      <li>
+        <strong>Experiment 2 – Factorial of 5:</strong>
+        Run Sample 2 and trace the repeated addition loop used for
+        multiplication. Verify that the final result stored in
+        <code>fact</code> is <code>120</code>.
+      </li>
+
+      <li>
+        <strong>Experiment 3 – Find Maximum:</strong>
+        Run Sample 3 and set a breakpoint at
+        <code>slt $t4, $t0, $t3</code>. Observe the comparisons and
+        verify that the maximum value is <code>89</code>.
+      </li>
+
+      <li>
+        <strong>Experiment 4 – Error Recovery:</strong>
+        Load Sample 5 (Broken Program), locate the errors using the
+        error messages, correct all four bugs and assemble the program
+        again until the status displays <code>Ready</code>.
+      </li>
+    </ol>
+
   </main>
 
   <script src="js/layout.js"></script>
