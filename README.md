@@ -33,7 +33,7 @@ npm run build
 npm run preview
 ```
 
-Open the preview URL printed by the server (by default, ``).
+Open the preview URL printed by the server (by default, `https://mips-assembly-simulator-vlab.vercel.app`).
 
 ### Repository Layout
 
